@@ -69,7 +69,8 @@ header {
 }
 
 .author {
-  color: blue;
+  color: #209cef;
+  font-size: 20px;
 }
 
 
@@ -83,11 +84,11 @@ header {
   flex-wrap: wrap;
   gap: 10px;
   max-width: 60vw;
-  font-size: 20px;
+  font-size: 16px;
 }
 
 .equal-contribution {
-  font-size: 1rem;
+  font-size: 14px;
   color: #666;
   margin-bottom: 0.8rem;
   font-style: italic;
@@ -100,7 +101,6 @@ header {
 
 .author,
 .place {
-  font-size: 20px;
   white-space: nowrap;
 }
 
