@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>
+    Tavatar: Topology-Aware 3D Gaussian Representation for Robust Human Avatar
+    Animation from Monocular Videos
+  </title>
+  <script src="https://kit.fontawesome.com/47b734e44f.js" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="src/project.css" />
+  <link rel="stylesheet" href="src/gui.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans&display=swap" rel="stylesheet" />
+</head>
+
+<body>
+  <header>
+    <h1 class="title">
+      Tavatar: Topology-Aware Gaussian Attribute Derivation for Animatable
+      Human Avatars
+    </h1>
+
+    <div class="author-info">
+      <div class="authors">
+        <span class="author">Hailin Luo<sup class="superscript">1*</sup></span>
+        <span class="author-sep">,</span>
+        <span class="author">Yifan Yang<sup class="superscript">4,5*</sup></span>
+        <span class="author-sep">,</span>
+        <span class="author">Jiazhi Shu<sup class="superscript">1*</sup></span>
+        <span class="author-sep">,</span>
+        <span class="author">Zixiong Huang<sup class="superscript">1</sup></span>
+        <span class="author-sep">,</span>
+        <span class="author">Qi Chen<sup class="superscript">2†</sup></span>
+        <span class="author-sep">,</span>
+        <span class="author">Qing Du<sup class="superscript">1†</sup></span>
+        <span class="author-sep">,</span>
+        <span class="author">Mingkui Tan<sup class="superscript">1,3†</sup></span>
+      </div>
+
+      <div class="equal-contribution">
+        <span class="note"><sup>*</sup> Equal Contribution</span>
+        <span class="note-sep">&nbsp;&nbsp;&nbsp;&nbsp;</span>
+        <span class="note"><sup>†</sup> Corresponding Authors</span>
+      </div>
+
+      <div class="places">
+        <span class="place"><sup class="superscript">1</sup>South China University of Technology</span>
+        <span class="place-sep">&nbsp;&nbsp;&nbsp;</span>
+        <span class="place"><sup class="superscript">2</sup>Adelaide University</span>
+        <span class="place-sep">&nbsp;&nbsp;&nbsp;</span>
+        <span class="place"><sup class="superscript">3</sup>Pazhou Lab</span>
+        <br />
+        <span class="place"><sup class="superscript">4</sup>Electric Power Research Institute, CSG</span>
+        <span class="place-sep">&nbsp;&nbsp;&nbsp;</span>
+        <span class="place"><sup class="superscript">5</sup>Guangdong Provincial Key Laboratory of Power System Network
+          Security</span>
+      </div>
+      <!-- <div class="emails" style="margin-top: 0.8rem; font-size: 1.1rem; color: #555; font-family: monospace;">
+        seluohailin@mail.scut.edu.cn, qi.chen04@adelaide.edu.au, mingkuitan@scut.edu.cn
+      </div> -->
+    </div>
+
+    <div class="link-items">
+      <a class="link-item" target="https://github.com/hailin545/tavatar-code">
+        <div class="link-icon">
+          <img src="/svgs/github.svg" alt="github" />
+        </div>
+
+        <div class="link-text">Code</div>
+      </a>
+    </div>
+  </header>
+
+  <div class="video-container">
+    <!-- 视频加载时显示的占位图片 -->
+    <img id="video-placeholder" src="/full.png" alt="Preview image" style="width: 100%; height: auto; display: block" />
+
+    <!-- 实际的视频元素，初始时隐藏 -->
+    <video id="full-video" src="/trim.mp4" autoplay loop muted preload="auto"
+      style="width: 100%; height: auto; display: none"></video>
+
+    <!-- 添加错误提示容器 -->
+    <div id="video-error-message" style="
+          display: none;
+          text-align: center;
+          padding: 20px;
+          background: #f8f9fa;
+          border: 1px solid #dee2e6;
+          border-radius: 8px;
+          margin-top: 10px;
+        ">
+      <p style="
+            color: #d73527;
+            font-weight: bold;
+            margin: 0 0 10px 0;
+            font-size: 16px;
+          ">
+        ⚠️ Rate Limit Exceeded
+      </p>
+      <p style="color: #666; margin: 0; font-size: 14px; line-height: 1.5">
+        Please wait a few minutes and try again. You can also refresh the page
+        to retry.
+      </p>
+    </div>
+
+    <p>
+      Our method constructs a topology-aware 3D Gaussian representation from
+      monocular videos.
+    </p>
+  </div>
+
+  <section class="section demos">
+    <h2 class="section-title">Interactive Demos</h2>
+
+    <div class="demo-intro">
+      <p>
+        Compare methods side-by-side using the dual viewer interface. Select
+        <strong>Method</strong>, <strong>Subject</strong>, and
+        <strong>Pose</strong> from dropdowns. Enable
+        <strong>Random Color</strong> for better 3DGS visualization.
+      </p>
+      <p>
+        <strong>Viewer Interactions:</strong> Use mouse to
+        <strong>drag</strong> for rotation, <strong>scroll</strong> for zoom,
+        and <strong>right-click + drag</strong> for panning.
+      </p>
+    </div>
+    <div class="demo-group">
+      <!-- 第一个demo容器 -->
+      <div class="demo-container">
+        <div class="demo-section">
+          <div class="viewer-container single-viewer">
+            <div class="iframe-loading" id="loading1">
+              <div class="loading-spinner"></div>
+              <div class="loading-text">Loading 3D Viewer...</div>
+            </div>
+            <iframe id="iframe1" class="viewer-iframe"
+              src="https://hailin545.github.io/tavatar-gaussian-viewer/?method=ihuman&subject=male-3-casual&pose=da_pose_smpl&rand=false&folder=tavatar"
+              frameborder="0" scrolling="no" sandbox="allow-scripts allow-same-origin" onload="hideLoading(1)">
+            </iframe>
+            <button class="open-new-window-btn" onclick="openInNewWindow(1)" title="Open in New Window">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第二个demo容器 -->
+      <div class="demo-container">
+        <div class="demo-section">
+          <div class="viewer-container single-viewer">
+            <div class="iframe-loading" id="loading2">
+              <div class="loading-spinner"></div>
+              <div class="loading-text">Loading 3D Viewer...</div>
+            </div>
+            <iframe id="iframe2" class="viewer-iframe"
+              src="https://hailin545.github.io/tavatar-gaussian-viewer/?method=tavatar&subject=male-3-casual&pose=da_pose_smpl&rand=false&folder=tavatar"
+              frameborder="0" scrolling="no" sandbox="allow-scripts allow-same-origin" onload="hideLoading(2)">
+            </iframe>
+            <button class="open-new-window-btn" onclick="openInNewWindow(2)" title="Open in New Window">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-notes">
+      <div class="note-item">
+        <strong>🎮 In-Viewer Controls:</strong> Switch between <em>3DGS</em>,
+        <em>Mesh</em>, <em>Mesh-Frame</em>, and <em>Combo</em> display modes.
+        Enable <em>Auto Rotate</em> for automatic camera rotation.
+      </div>
+      <div class="note-item">
+        <strong>⏳ Resource Loading:</strong> Initial loading may take 30-60
+        seconds. A dedicated GPU is recommended for optimal performance.
+      </div>
+      <div class="note-item">
+        <strong>🎨 GoM Limitation:</strong> GoM method uses an additional
+        shading module that affects 3DGS color rendering, causing different
+        visual appearance compared to other methods.
+      </div>
+
+      <div class="note-item">
+        <strong>💻 Browser Recommendation:</strong> For best performance and
+        compatibility, use Chrome browser on PC. Mobile devices may experience
+        slower loading and reduced functionality.
+      </div>
+    </div>
+  </section>
+
+  <section class="section abstract">
+    <h1 class="section-title abstract-title">Abstract</h1>
+    <div class="abstract-content">
+      Reconstructing high-fidelity, animatable human avatars from monocular
+      videos remains a critical challenge. Existing 3DGS-based human animation
+      methods constrain Gaussian parameters but exclude scale, which we argue
+      is crucial for adapting human poses to challenging out-of-distribution
+      poses. To achieve robust animation under unseen poses, we propose
+      <strong>Tavatar</strong>, which derives key parameters such as scale,
+      rotation, and other geometric attributes directly from the local mesh
+      geometry, instead of learning them through unconstrained optimization.
+      This paradigm shift enforces topological consistency by design, as each
+      Gaussian is analytically anchored to the local mesh geometry, inheriting
+      its spatial structure and deformation behavior. Specifically, we bind
+      Gaussians to mesh faces and vertices, deriving their scales and
+      orientations from triangle properties and local edge lengths to ensure
+      coherent surface coverage. To ensure the stability of this analytical
+      mapping, we introduce a crucial equilateral regularization term that
+      preserves mesh integrity. Extensive experiments demonstrate that Tavatar
+      achieves superior animation robustness on challenging
+      out-of-distribution poses, reducing normal error by 13.8% on X-Avatar
+      and 17.9% on PeopleSnapshot against the best baseline, while maintaining
+      competitive rendering quality.
+    </div>
+  </section>
+
+  <section class="section overview">
+    <h1 class="section-title overview-title">Overview</h1>
+    <div class="overview-content">
+      <img src="/tavatar/overview2.png" alt="" />
+      <p class="overview-text">
+        <b>Method overview.</b> We propose Tavatar, a geometry-driven paradigm
+        that reconstructs high-quality animatable human avatars by
+        analytically deriving Gaussian attributes from a deformable mesh. Our
+        approach includes: Analytical Gaussian Attribute Derivation: All
+        Gaussian positions, scales, and orientations are computed directly
+        from mesh topology—rather than optimized—yielding structurally correct
+        Gaussian placement, improved surface coverage, and pose-consistent
+        animation across challenging motions. Equilateral Geometry
+        Regularization: An equilateral constraint enforces stable Gaussian
+        binding on the mesh, preventing degeneration and ensuring robust
+        reconstruction quality, especially under large deformations and in
+        fine-detail regions such as hands and clothing folds.
+      </p>
+    </div>
+  </section>
+
+  <section class="section videos">
+    <h1 class="section-title videos-title">Reconstruction Results</h1>
+    <div class="videos-content">
+      <!-- People Snapshot Eval -->
+      <div class="video-group">
+        <h3 class="video-group-title">People Snapshot - Eval</h3>
+        <div class="video-row" id="people-eval-row">
+          <!-- Videos will be dynamically generated -->
+        </div>
+      </div>
+
+      <!-- People Snapshot AIST Demo -->
+      <div class="video-group">
+        <h3 class="video-group-title">People Snapshot - AIST Demo</h3>
+        <div class="video-row" id="people-aist-row">
+          <!-- Videos will be dynamically generated -->
+        </div>
+      </div>
+
+      <!-- X-Avatar Eval -->
+      <div class="video-group">
+        <h3 class="video-group-title">X-Avatar - Eval</h3>
+        <div class="video-row" id="xavatar-eval-row">
+          <!-- Videos will be dynamically generated -->
+        </div>
+      </div>
+
+      <!-- X-Avatar AIST Demo -->
+      <div class="video-group">
+        <h3 class="video-group-title">X-Avatar - AIST Demo</h3>
+        <div class="video-row" id="xavatar-aist-row">
+          <!-- Videos will be dynamically generated -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="footer">
+    <p>
+      The style of this website is borrowed from
+      <a href="https://nerfies.github.io/">Nerfies</a>.
+    </p>
+
+    <p>
+      The interactive demos are modified from
+      <a href="https://github.com/mkkellogg/GaussianSplats3D">GaussianSplats3D</a>.
+    </p>
+  </section>
+
+  <script>
+    // 隐藏loading提示
+    function hideLoading(demoIndex) {
+      const loading = document.getElementById(`loading${demoIndex}`);
+      if (loading) {
+        loading.style.display = "none";
+      }
+    }
+
+    // 在新窗口打开iframe内容
+    function openInNewWindow(demoIndex) {
+      const iframe = document.getElementById(`iframe${demoIndex}`);
+      if (!iframe) return;
+
+      let url = iframe.src;
+
+      // 尝试获取iframe内部的当前URL（如果同源）
+      try {
+        if (iframe.contentWindow && iframe.contentWindow.location.href) {
+          const iframeUrl = iframe.contentWindow.location.href;
+          // 确保不是 about:blank
+          if (iframeUrl !== 'about:blank' && iframeUrl.startsWith('http')) {
+            url = iframeUrl;
+          }
+        }
+      } catch (e) {
+        // 跨域访问限制，使用原始 src
+        console.log('Cannot access iframe URL due to same-origin policy, using src instead');
+      }
+
+      if (url) {
+        window.open(url, '_blank');
+      }
+    }
+
+    // 页面加载时设置默认值
+    document.addEventListener("DOMContentLoaded", function () {
+      // 动态生成视频内容
+      generateVideos();
+
+      // 处理视频加载
+      const video = document.getElementById("full-video");
+      const placeholder = document.getElementById("video-placeholder");
+      const errorMessage = document.getElementById("video-error-message");
+
+      // 处理占位图片加载错误
+      placeholder.addEventListener("error", function () {
+        console.warn("Placeholder image failed to load");
+        placeholder.style.display = "none";
+        errorMessage.style.display = "block";
+      });
+
+      // 当视频可以播放时（缓冲足够），隐藏占位图片并显示视频
+      video.addEventListener("canplay", function () {
+        placeholder.style.display = "none";
+        video.style.display = "block";
+        errorMessage.style.display = "none";
+      });
+
+      // 如果视频加载出错，保持显示占位图片并更新提示文本
+      video.addEventListener("error", function () {
+        console.warn("Video failed to load, keeping placeholder image");
+        video.style.display = "none";
+
+        // 检查占位图片是否也加载失败
+        if (placeholder.complete && placeholder.naturalHeight === 0) {
+          placeholder.style.display = "none";
+          errorMessage.style.display = "block";
+        } else {
+          placeholder.style.display = "block";
+          placeholder.alt = "Video unavailable - showing preview image";
+        }
+      });
+
+      // 监听视频加载开始，更新占位图片提示
+      video.addEventListener("loadstart", function () {
+        placeholder.alt = "Loading video...";
+        errorMessage.style.display = "none";
+      });
+    });
+
+    // 动态生成视频内容的函数
+    function generateVideos() {
+      // 定义subject组
+      const peopleSubjects = [
+        { id: "m3c", name: "people-m3c" },
+        { id: "m4c", name: "people-m4c" },
+        { id: "f3c", name: "people-f3c" },
+        { id: "f4c", name: "people-f4c" },
+      ];
+
+      const xavatarSubjects = [
+        { id: "00016", name: "xavatar-00016" },
+        { id: "00017", name: "xavatar-00017" },
+        { id: "00018", name: "xavatar-00018" },
+        { id: "00019", name: "xavatar-00019" },
+      ];
+
+      // 生成4组视频
+      generateVideoGroup(
+        "people-eval-row",
+        peopleSubjects,
+        "eval_bottom.mp4",
+        "Eval"
+      );
+      generateVideoGroup(
+        "people-aist-row",
+        peopleSubjects,
+        "novel_pose_aist_demo.mp4",
+        "AIST Demo"
+      );
+      generateVideoGroup(
+        "xavatar-eval-row",
+        xavatarSubjects,
+        "eval_bottom.mp4",
+        "Eval"
+      );
+      generateVideoGroup(
+        "xavatar-aist-row",
+        xavatarSubjects,
+        "novel_pose_aist_demo.mp4",
+        "AIST Demo"
+      );
+    }
+
+    // 生成单个视频组的函数
+    function generateVideoGroup(containerId, subjects, videoFile, videoType) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = ""; // 清空现有内容
+
+      subjects.forEach((subject, index) => {
+        const videoItem = document.createElement("div");
+        videoItem.className = "video-item-row";
+        videoItem.style.position = "relative";
+
+        const title = document.createElement("h4");
+        title.textContent = `${subject.name}`;
+        title.className = "video-item-title";
+
+        const video = document.createElement("video");
+        video.controls = true;
+        video.className = "video-player";
+
+        // 只对第一个视频设置preload，其他使用none减少同时请求
+        video.preload = index === 0 ? "metadata" : "none";
+
+        // 创建错误提示容器
+        const errorContainer = document.createElement("div");
+        errorContainer.style.cssText = `
+            display: none; 
+            background: #f8f9fa; 
+            border: 1px solid #dee2e6; 
+            border-radius: 6px; 
+            padding: 15px; 
+            text-align: center; 
+            margin: 10px 0;
+            min-height: 120px;
+            flex-direction: column;
+            justify-content: center;
+          `;
+
+        const errorIcon = document.createElement("div");
+        errorIcon.style.cssText = "font-size: 24px; margin-bottom: 8px;";
+        errorIcon.textContent = "⚠️";
+
+        const errorTitle = document.createElement("div");
+        errorTitle.style.cssText =
+          "color: #d73527; font-weight: bold; margin-bottom: 8px; font-size: 14px;";
+        errorTitle.textContent = "Too Many Requests";
+
+        const errorDesc = document.createElement("div");
+        errorDesc.style.cssText =
+          "color: #666; font-size: 12px; line-height: 1.4; margin-bottom: 10px;";
+        errorDesc.textContent =
+          "Rate limit exceeded. Please wait a few minutes and refresh the page to try again.";
+
+        errorContainer.appendChild(errorIcon);
+        errorContainer.appendChild(errorTitle);
+        errorContainer.appendChild(errorDesc);
+
+        // 添加错误处理
+        video.addEventListener("error", (e) => {
+          console.error(`Failed to load video: ${subject.name}`, e);
+          video.style.display = "none";
+          errorContainer.style.display = "flex";
+        });
+
+        const source = document.createElement("source");
+        source.src = `/tavatar/results/${subject.id}/${videoFile}`;
+        source.type = "video/mp4";
+
+        const fallbackText = document.createTextNode(
+          "Your browser does not support the video tag."
+        );
+
+        video.appendChild(source);
+        video.appendChild(fallbackText);
+
+        videoItem.appendChild(video);
+        videoItem.appendChild(errorContainer);
+        videoItem.appendChild(title);
+
+        container.appendChild(videoItem);
+      });
+
+      // 实现渐进式加载
+      implementProgressiveLoading(container);
+    }
+
+    // 实现渐进式加载以减少同时请求
+    function implementProgressiveLoading(container) {
+      const videos = container.querySelectorAll('video[preload="none"]');
+      let loadIndex = 0;
+
+      function loadNext() {
+        if (loadIndex < videos.length) {
+          const video = videos[loadIndex];
+          video.preload = "metadata";
+          loadIndex++;
+
+          // 延迟加载下一个视频，避免同时请求过多
+          setTimeout(loadNext, 1500);
+        }
+      }
+
+      // 延迟开始渐进式加载
+      if (videos.length > 0) {
+        setTimeout(loadNext, 2000);
+      }
+    }
+  </script>
+</body>
+
+</html>
