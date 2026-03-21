@@ -3,7 +3,7 @@ name: Deploy Tavatar Paper Page
 on:
   push:
     branches:
-      - release
+      - main
   workflow_dispatch:
 
 permissions:
